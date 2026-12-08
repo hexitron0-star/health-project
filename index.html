@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Project</title>
+<meta name="claude:search" content="تطبيق صحي لساعة طبية ذكية يعرض ضغط الدم والأوكسجين والسكر والحرارة ونبض القلب والخطوات. يدخل المستخدم برقم ورمز، يربط الساعة عبر البلوتوث، ويحصل على جدول أسبوعي وتقرير تحليلي. واجهة داكنة ببطاقات ملونة تشبه تطبيقات الصحة على الموبايل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#0b1424;--card:#131f35;--line:#22314f;--ink:#eef3fb;--mute:#93a3bf;--acc:#3fd0c9;--bad:#ff5c7a;--warn:#ffb547;--ok:#4ade80}
+:root[data-theme=light]{color-scheme:light;--bg:#eef3f9;--card:#ffffff;--line:#d6deea;--ink:#0d1a2e;--mute:#5b6b85}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,#17345e 0,var(--bg) 60%)}
+.lbox{width:100%;max-width:380px;text-align:center}
+.lbox svg{width:150px;height:150px;margin-bottom:12px}
+.lbox h1{font-size:34px;font-weight:700;letter-spacing:.5px}
+.lbox p{color:var(--mute);margin:6px 0 22px}
+.fld{display:block;text-align:start;margin-bottom:14px}
+.fld span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--acc);color:#04201f;font-weight:700;width:100%}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--bad);min-height:24px;font-size:14px;margin-top:10px}
+</style>
+<section id="login" class="login">
+  <form class="lbox" id="lform" autocomplete="off">
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+      <rect x="58" y="4" width="44" height="34" rx="10" fill="#1d2c49"/><rect x="58" y="122" width="44" height="34" rx="10" fill="#1d2c49"/>
+      <circle cx="80" cy="80" r="52" fill="#0f1b30" stroke="#3fd0c9" stroke-width="5"/>
+      <circle cx="80" cy="80" r="40" fill="#0b1424"/>
+      <path d="M50 82h14l6-14 10 28 8-20 5 6h17" fill="none" stroke="#ff5c7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>Health Project</h1>
+    <p>ساعتك الطبية الذكية، كل قراءاتك بمكان واحد</p>
+    <label class="fld"><span>رقم الهاتف</span><input id="lphone" inputmode="tel" placeholder="07xxxxxxxxx" dir="ltr"></label>
+    <label class="fld"><span>الرمز السري</span><input id="lcode" type="password" inputmode="numeric" placeholder="••••" dir="ltr"></label>
+    <button class="btn" type="submit">دخول</button>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+</section>
+
+<style>
+.app{max-width:760px;margin:0 auto;padding:0 16px 110px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+.top h2{font-size:22px}.top small{color:var(--mute);display:block;font-size:14px}
+.ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+.conn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.page{display:none}.page.on{display:block}
+.nav{position:fixed;bottom:0;inset-inline:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.nav button{flex:1;max-width:140px;min-height:52px;border:0;border-radius:16px;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px}
+.nav button.on{background:var(--card);color:var(--ink)}
+.nav svg{width:22px;height:22px}
+.sec-t{font-size:18px;margin:22px 0 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+</style>
+<main id="app" class="app hide">
+  <header class="top">
+    <div><h2 id="hello">أهلاً</h2><small id="today"></small></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="conn"><i class="dot" id="cdot"></i><span id="ctext">الساعة غير متصلة</span></span>
+      <button class="ico" id="logout" aria-label="خروج" title="قفل التطبيق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </div>
+  </header>
+
+  <style>
+  .dial{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center;margin:8px 0 4px}
+  .dial svg{width:100%;height:auto}
+  .dial .sum h3{font-size:15px;color:var(--mute);font-weight:400}
+  .dial .big{font-size:clamp(30px,8vw,44px);font-weight:700;line-height:1.05}
+  .alerts{display:grid;gap:8px;margin-top:10px}
+  .al{padding:10px 14px;border-radius:14px;font-size:14px;background:color-mix(in srgb,var(--bad) 18%,transparent);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+  .al.w{background:color-mix(in srgb,var(--warn) 16%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mc{position:relative;overflow:hidden;border-radius:24px;padding:16px;min-height:158px;color:#fff;border:0;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
+  .mc::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;inset-inline-end:-36px;top:-40px;background:rgba(255,255,255,.16)}
+  .mc .n{font-size:15px;opacity:.92}
+  .mc .v{font-size:clamp(26px,7vw,34px);font-weight:700;line-height:1;white-space:nowrap}
+  .mc .u{font-size:13px;font-weight:400;opacity:.85}
+  .mc .s{font-size:13px;background:rgba(0,0,0,.22);border-radius:99px;padding:3px 10px;align-self:flex-start}
+  .mc .t{font-size:12px;opacity:.8}
+  .steps-bar{height:10px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}.steps-bar i{display:block;height:100%;background:#7CFFB2;border-radius:9px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1;min-width:140px}
+  @media(max-width:420px){.dial{grid-template-columns:1fr;justify-items:center;text-align:center}.dial svg{max-width:200px}}
+  </style>
+  <section class="page on" id="p-home">
+    <div class="dial">
+      <svg viewBox="0 0 200 200" id="dialSvg" aria-label="قرص الساعة"></svg>
+      <div class="sum">
+        <h3>آخر قراءة</h3>
+        <div class="big" id="lastTime">—</div>
+        <div id="riskLine" style="color:var(--mute);font-size:15px"></div>
+        <div class="alerts" id="alerts"></div>
+      </div>
+    </div>
+    <h3 class="sec-t">قراءات اليوم</h3>
+    <div class="grid" id="cards"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="goPair">ربط الساعة</button>
+      <button class="btn sec" id="openManual">إدخال قراءة يدوياً</button>
+    </div>
+    <h3 class="sec-t">أدوات إضافية</h3>
+    <div class="grid" id="extras"></div>
+  </section>
+
+  <style>
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  th{color:var(--mute);font-weight:600;font-size:13px}
+  td.bad{color:var(--bad);font-weight:700}td.warn{color:var(--warn);font-weight:700}
+  .scroll{overflow-x:auto}
+  .wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+  .wk button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+  .report{white-space:pre-wrap;line-height:1.8;font-size:15px}
+  .report b{color:var(--acc)}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpi{background:var(--bg);border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--mute)}
+  .spark{height:60px;margin-top:6px}
+  </style>
+  <section class="page" id="p-week">
+    <div class="wk">
+      <button id="wPrev" aria-label="الأسبوع السابق">→</button>
+      <strong id="wTitle"></strong>
+      <button id="wNext" aria-label="الأسبوع التالي">←</button>
+    </div>
+    <div class="panel scroll"><table id="wTable"></table></div>
+    <h3 class="sec-t">التقرير الأسبوعي</h3>
+    <div class="panel">
+      <div class="kpis" id="wKpis"></div>
+      <div class="report" id="wReport"></div>
+      <div class="row" style="margin-top:14px">
+        <a class="btn" id="wSend" style="text-align:center;text-decoration:none;display:grid;place-items:center" target="_blank" rel="noopener">إرسال التقرير على واتساب</a>
+        <button class="btn sec" id="wCopy">نسخ التقرير</button>
+      </div>
+      <p style="color:var(--mute);font-size:13px;margin:10px 0 0">التحليل إرشادي ومبني على قراءات الساعة ومعلوماتك الصحية، وما يغني عن مراجعة الطبيب.</p>
+    </div>
+  </section>
+
+  <style>
+  .stepz{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .stepz li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .stepz li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--acc);color:#04201f;display:grid;place-items:center;font-weight:700}
+  .stepz li.done::before{content:"✓";background:var(--ok)}
+  .stepz b{display:block}.stepz span{color:var(--mute);font-size:14px}
+  .live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+  </style>
+  <section class="page" id="p-pair">
+    <h3 class="sec-t">ربط الساعة بالتطبيق</h3>
+    <ol class="stepz" id="pairSteps">
+      <li id="ps1"><div><b>شغّلي الساعة</b><span>اضغطي زر التشغيل لحد ما تظهر كلمة <b style="display:inline">BLE</b> أو أيقونة البلوتوث على الشاشة الدائرية.</span></div></li>
+      <li id="ps2"><div><b>فعّلي البلوتوث والموقع بالهاتف</b><span>أندرويد يحتاج الموقع (GPS) مفعّل حتى يكتشف الأجهزة القريبة. خلي الساعة قريبة من الهاتف (أقل من متر).</span></div></li>
+      <li id="ps3"><div><b>افتحي التطبيق بمتصفح Chrome</b><span>الربط بالبلوتوث يشتغل على Chrome بأندرويد أو الكمبيوتر. آيفون (Safari) ما يدعم بلوتوث الويب.</span></div></li>
+      <li id="ps4"><div><b>اضغطي «بحث عن الساعة» واختاري Health Project Watch</b><span>راح تطلع نافذة من المتصفح، اختاري الساعة واضغطي «إقران».</span></div></li>
+      <li id="ps5"><div><b>انتظري أول قراءة</b><span>الساعة ترسل القراءات تلقائياً، والتطبيق يحفظ قراءة كل 5 دقائق ويحدّث العرض مباشرة.</span></div></li>
+    </ol>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="btScan">بحث عن الساعة</button>
+      <button class="btn sec" id="btDemo">تشغيل وضع تجريبي</button>
+    </div>
+    <div class="err" id="btErr"></div>
+    <div class="panel" style="margin-top:12px">
+      <b>البث المباشر</b>
+      <div class="live" id="liveBox"><span style="color:var(--mute);grid-column:1/-1">لا توجد بيانات بعد</span></div>
+    </div>
+    <details class="panel" style="margin-top:12px">
+      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">معلومات للمبرمج (بروتوكول الساعة)</summary>
+      <p style="font-size:14px;color:var(--mute)">اسم الجهاز: <code>Health Project Watch</code><br>Service UUID: <code>6e400001-b5a3-f393-e0a9-e50e24dcca9e</code><br>Notify characteristic: <code>6e400003-b5a3-f393-e0a9-e50e24dcca9e</code><br>صيغة الرسالة (JSON): <code>{"hr":72,"spo2":98,"sys":118,"dia":76,"glu":104,"temp":36.7,"steps":3420,"bat":85}</code><br>كل حقل اختياري، الساعة ترسل الي تقيسه فقط.</p>
+    </details>
+  </section>
+
+  <style>
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  </style>
+  <section class="page" id="p-profile">
+    <h3 class="sec-t">ملفك الصحي</h3>
+    <p style="color:var(--mute);margin-top:-4px">هذه المعلومات تساعد التطبيق يفهم حالتك ويحلل قراءاتك بشكل أدق.</p>
+    <form id="pform" class="panel">
+      <label class="fld"><span>الاسم</span><input name="name" required></label>
+      <div class="two">
+        <label class="fld"><span>العمر</span><input name="age" type="number" min="1" max="120" inputmode="numeric"></label>
+        <label class="fld"><span>الجنس</span><select name="sex"><option value="">—</option><option value="f">أنثى</option><option value="m">ذكر</option></select></label>
+        <label class="fld"><span>الوزن (كغم)</span><input name="weight" type="number" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>الطول (سم)</span><input name="height" type="number" inputmode="numeric"></label>
+      </div>
+      <label class="fld"><span>هل عندك سكر؟</span><select name="dm"><option value="no">لا</option><option value="pre">ما قبل السكري</option><option value="t1">نعم، النوع الأول</option><option value="t2">نعم، النوع الثاني</option><option value="ges">سكر حمل</option></select></label>
+      <label class="fld"><span>هل عندك ضغط؟</span><select name="htn"><option value="no">لا</option><option value="yes">نعم</option><option value="low">ضغط واطي</option></select></label>
+      <div class="fld"><span>حالات أخرى</span>
+        <div class="chips">
+          <label><input type="checkbox" name="heart"> أمراض القلب</label>
+          <label><input type="checkbox" name="asthma"> ربو / أمراض تنفسية</label>
+          <label><input type="checkbox" name="kidney"> أمراض الكلى</label>
+          <label><input type="checkbox" name="thyroid"> الغدة الدرقية</label>
+          <label><input type="checkbox" name="preg"> حامل</label>
+          <label><input type="checkbox" name="smoke"> مدخّن</label>
+        </div>
+      </div>
+      <label class="fld"><span>الأدوية الحالية</span><textarea name="meds" rows="2" placeholder="مثال: ميتفورمين 500 صباحاً ومساءً"></textarea></label>
+      <div class="two">
+        <label class="fld"><span>هدف الخطوات اليومي</span><input name="goal" type="number" inputmode="numeric" value="6000"></label>
+        <label class="fld"><span>رقم طوارئ (أحد الأهل)</span><input name="sos" inputmode="tel" dir="ltr"></label>
+      </div>
+      <label class="fld"><span>رقم واتساب لاستلام التقرير الأسبوعي</span><input name="wa" inputmode="tel" dir="ltr" value="07809660908"></label>
+      <button class="btn" type="submit">حفظ</button>
+      <div id="psaved" style="color:var(--ok);min-height:24px;margin-top:8px"></div>
+    </form>
+  </section>
+</main>
+
+<nav class="nav hide" id="nav">
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button data-p="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>الأسبوع</button>
+  <button data-p="pair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>الساعة</button>
+  <button data-p="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>ملفي</button>
+</nav>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .panel{width:100%;max-width:420px;max-height:90vh;overflow:auto}
+</style>
+<div class="modal hide" id="mModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form class="panel" id="mform">
+    <h3 id="mTitle" style="margin-bottom:12px">إدخال قراءة يدوياً</h3>
+    <div class="two">
+      <label class="fld"><span>الضغط الانقباضي</span><input name="sys" type="number" inputmode="numeric" placeholder="120"></label>
+      <label class="fld"><span>الضغط الانبساطي</span><input name="dia" type="number" inputmode="numeric" placeholder="80"></label>
+      <label class="fld"><span>الأوكسجين %</span><input name="spo2" type="number" inputmode="numeric" placeholder="98"></label>
+      <label class="fld"><span>السكر mg/dL</span><input name="glu" type="number" inputmode="numeric" placeholder="100"></label>
+      <label class="fld"><span>الحرارة °C</span><input name="temp" type="number" step="0.1" inputmode="decimal" placeholder="36.8"></label>
+      <label class="fld"><span>النبض / دقيقة</span><input name="hr" type="number" inputmode="numeric" placeholder="75"></label>
+      <label class="fld"><span>الخطوات</span><input name="steps" type="number" inputmode="numeric" placeholder="0"></label>
+      <label class="fld"><span>توقيت السكر</span><select name="gctx"><option value="r">عشوائي</option><option value="f">صائم</option><option value="a">بعد الأكل بساعتين</option></select></label>
+    </div>
+    <div class="row"><button class="btn" type="submit">حفظ</button><button class="btn sec" type="button" id="mClose">إلغاء</button></div>
+  </form>
+</div>
+
+<script>
+{
+const HASH='0d9cbd08b22e78807857ceee04b74f4fea42ea9b6578c1c909fadda9d262d41b';
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',CHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR='٠١٢٣٤٥٦٧٨٩';const nd=s=>String(s).replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/\s/g,'');
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fmtD=d=>DAYS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+const fmtT=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+
+let db=null,uid=null;const mem={};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('hp_'+k))}catch(e){return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem('hp_'+k,JSON.stringify(v))}catch(e){}}};
+const store={
+  async get(k){if(db){try{const s=await db.collection('data/users/'+uid).doc(k).get();if(s.exists)return JSON.parse(JSON.stringify(s.data()));return LS.get(k)}catch(e){}}return LS.get(k)},
+  async set(k,v){LS.set(k,v);if(db){try{await db.collection('data/users/'+uid).doc(k).set(v)}catch(e){}}}
+};
+async function initDb(){try{if(window.claude&&claude.use){const d=await claude.use('db'),u=await claude.use('user');if(d&&u){uid=await u.id();if(uid)db=d}}}catch(e){db=null}}
+
+
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let fails=0,lockUntil=0,idle;
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();
+  if(Date.now()<lockUntil){$('#lerr').textContent='محاولات كثيرة، انتظر '+Math.ceil((lockUntil-Date.now())/1000)+' ثانية';return}
+  const h=await sha('HP|'+nd($('#lphone').value)+'|'+nd($('#lcode').value));
+  if(h!==HASH){fails++;$('#lcode').value='';if(fails>=5){lockUntil=Date.now()+5*60e3;fails=0;$('#lerr').textContent='تم قفل الدخول 5 دقائق بسبب محاولات خاطئة'}else $('#lerr').textContent='الرقم أو الرمز غير صحيح ('+(5-fails)+' محاولات متبقية)';return}
+  try{sessionStorage.setItem('hp_auth','1')}catch(e){}
+  start();
+});
+function lock(){try{sessionStorage.removeItem('hp_auth')}catch(e){}location.reload()}
+$('#logout').addEventListener('click',lock);
+function resetIdle(){clearTimeout(idle);idle=setTimeout(lock,15*60e3)}
+['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,resetIdle,{passive:true}));
+
+
+let profile=null,todayDoc=null,weekOff=0,lastSaved=0,live={};
+const M=[
+ {k:'bp',n:'ضغط الدم',u:'mmHg',c:'#d9537a'},
+ {k:'spo2',n:'تشبع الأوكسجين',u:'%',c:'#2f8fd8'},
+ {k:'glu',n:'سكر الدم',u:'mg/dL',c:'#e07a3a'},
+ {k:'temp',n:'درجة الحرارة',u:'°C',c:'#c4489c'},
+ {k:'hr',n:'نبض القلب',u:'نبضة/د',c:'#d64545'},
+ {k:'steps',n:'الخطوات',u:'خطوة',c:'#1f9e74'}];
+
+
+const dm=()=>profile&&profile.dm&&profile.dm!=='no'&&profile.dm!=='pre';
+function cls(k,r){
+  if(k==='bp'){const s=r.sys,d=r.dia;if(s==null)return null;
+    if(s>=180||d>=120)return['bad','أزمة ضغط'];if(s<90||d<60)return['warn','منخفض'];
+    if(s>=140||d>=90)return['bad','مرتفع (مرحلة 2)'];if(s>=130||d>=80)return['warn','مرتفع (مرحلة 1)'];
+    if(s>=120)return['warn','أعلى من الطبيعي'];return['ok','طبيعي']}
+  const v=r[k];if(v==null)return null;
+  if(k==='spo2')return v<90?['bad','منخفض جداً']:v<95?['warn','أقل من الطبيعي']:['ok','طبيعي'];
+  if(k==='glu'){if(v<70)return['bad','هبوط سكر'];if(v>=250)return['bad','مرتفع جداً'];
+    const hi=dm()?180:(r.gctx==='f'?100:140);return v>hi?['warn','مرتفع']:['ok',dm()?'ضمن الهدف':'طبيعي']}
+  if(k==='temp')return v>=38?['bad','حمى']:v>=37.6?['warn','حرارة خفيفة']:v<35.5?['warn','منخفضة']:['ok','طبيعي'];
+  if(k==='hr')return v>120||v<45?['bad',v>120?'سريع جداً':'بطيء جداً']:v>100?['warn','سريع']:v<55?['warn','بطيء']:['ok','طبيعي'];
+  return['ok',''];
+}
+const lastOf=(rs,k)=>{for(let i=rs.length-1;i>=0;i--){const r=rs[i];if(k==='bp'?r.sys!=null:r[k]!=null)return r}return null};
+
+
+async function loadDay(d){return (await store.get('day-'+dkey(d)))||{date:dkey(d),readings:[],steps:0,water:0}}
+async function saveToday(){todayDoc.readings=todayDoc.readings.slice(-250);await store.set('day-'+todayDoc.date,todayDoc)}
+async function addReading(r,force){
+  if(dkey(new Date())!==todayDoc.date)todayDoc=await loadDay(new Date());
+  if(r.steps!=null&&r.steps>=0)todayDoc.steps=Math.max(force?0:todayDoc.steps,r.steps);
+  const clean={t:Date.now()};['hr','spo2','sys','dia','glu','temp','gctx'].forEach(k=>{if(r[k]!=null&&r[k]!=='')clean[k]=k==='gctx'?r[k]:+r[k]});
+  if(Object.keys(clean).length>1&&(force||Date.now()-lastSaved>5*60e3)){todayDoc.readings.push(clean);lastSaved=Date.now()}
+  await saveToday();renderHome();
+}
+
+
+function dial(r){
+  const hr=r&&r.hr,sp=r&&r.spo2;const p=sp?Math.max(0,Math.min(1,(sp-80)/20)):0;const C=2*Math.PI*78;
+  $('#dialSvg').innerHTML=`<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3fd0c9"/><stop offset="1" stop-color="#2f8fd8"/></linearGradient></defs>
+  <circle cx="100" cy="100" r="96" fill="#0f1b30" stroke="#22314f" stroke-width="3"/>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="#1b2a47" stroke-width="12"/>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 100 100)"/>
+  <text x="100" y="92" text-anchor="middle" fill="#ff5c7a" font-size="38" font-weight="700" font-family="IBM Plex Sans Arabic">${hr?esc(hr):'--'}</text>
+  <text x="100" y="114" text-anchor="middle" fill="#93a3bf" font-size="13" font-family="IBM Plex Sans Arabic">نبضة / دقيقة</text>
+  <text x="100" y="142" text-anchor="middle" fill="#3fd0c9" font-size="17" font-weight="600" font-family="IBM Plex Sans Arabic">SpO₂ ${sp?esc(sp)+'%':'--'}</text>`;
+}
+function renderHome(){
+  const rs=todayDoc.readings;const all={...live};
+  const last=rs[rs.length-1];
+  $('#hello').textContent='أهلاً '+(profile&&profile.name?profile.name:'');
+  $('#today').textContent=fmtD(new Date());
+  $('#lastTime').textContent=last?fmtT(last.t):'لا توجد قراءات';
+  const lr=k=>Object.keys(live).length&&(k==='bp'?live.sys!=null:live[k]!=null)?live:lastOf(rs,k);
+  dial({hr:(lr('hr')||{}).hr,spo2:(lr('spo2')||{}).spo2});
+  const goal=+(profile&&profile.goal)||6000;const al=[];
+  $('#cards').innerHTML=M.map(m=>{
+    if(m.k==='steps'){const st=Math.max(todayDoc.steps||0,live.steps||0);const pc=Math.min(100,st/goal*100);
+      return`<div class="mc" style="background:${m.c}"><span class="n">${m.n}</span><span class="v">${st.toLocaleString('ar-IQ')}</span><div class="steps-bar"><i style="width:${pc}%"></i></div><span class="t">الهدف ${goal.toLocaleString('ar-IQ')} خطوة</span></div>`}
+    const r=lr(m.k);const c=r&&cls(m.k,r);const val=!r?'--':m.k==='bp'?r.sys+'/'+r.dia:r[m.k];
+    if(c&&c[0]!=='ok')al.push([c[0],m.n+': '+c[1]+' ('+val+' '+m.u+')']);
+    return`<div class="mc" style="background:${m.c}"><span class="n">${m.n}</span><span class="v">${esc(val)} <span class="u">${m.u}</span></span>${c?`<span class="s">${c[0]==='ok'?'●':c[0]==='warn'?'▲':'■'} ${c[1]}</span>`:'<span class="s">بانتظار القراءة</span>'}<span class="t">${r&&r.t?'آخر قياس '+fmtT(r.t):''}</span></div>`}).join('');
+  $('#alerts').innerHTML=al.map(a=>`<div class="al ${a[0]==='warn'?'w':''}">${esc(a[1])}</div>`).join('');
+  $('#riskLine').textContent=al.length?'':(last?'كل القراءات ضمن الطبيعي':'اربطي الساعة أو أدخلي قراءة');
+  const w=+profile?.weight,h=+profile?.height;const bmi=w&&h?(w/((h/100)**2)):null;
+  const bmiT=!bmi?'أدخلي الوزن والطول':bmi<18.5?'نحافة':bmi<25?'وزن طبيعي':bmi<30?'زيادة وزن':'سمنة';
+  const km=((Math.max(todayDoc.steps||0,live.steps||0))*(h?h*0.00415:0.7)/1000).toFixed(2);
+  const kcal=Math.round(Math.max(todayDoc.steps||0,live.steps||0)*(w?w*0.0005:0.04));
+  const wa=todayDoc.water||0;
+  $('#extras').innerHTML=`
+  <div class="mc" style="background:#4b5bb8"><span class="n">مؤشر كتلة الجسم</span><span class="v">${bmi?bmi.toFixed(1):'--'}</span><span class="s">${bmiT}</span><span class="t">${w?w+' كغم':''} ${h?'· '+h+' سم':''}</span></div>
+  <div class="mc" style="background:#0e8aa6"><span class="n">مياه اليوم</span><span class="v">${wa} <span class="u">كوب</span></span><div class="row"><button class="btn sec" style="min-height:40px;padding:4px" data-w="1">+ كوب</button><button class="btn sec" style="min-height:40px;padding:4px;flex:0 0 48px;min-width:0" data-w="-1">−</button></div></div>
+  <div class="mc" style="background:#7a52c7"><span class="n">المسافة والسعرات</span><span class="v">${km} <span class="u">كم</span></span><span class="s">${kcal} سعرة محروقة تقريباً</span></div>
+  <div class="mc" style="background:#b3263e"><span class="n">طوارئ</span><span class="v" style="font-size:20px" dir="ltr">${esc(profile?.sos||'أضيفي رقماً')}</span>${profile?.sos?`<a class="s" style="color:#fff;text-decoration:none" href="tel:${esc(nd(profile.sos))}">اتصال الآن</a>`:'<span class="s">من صفحة ملفي</span>'}</div>`;
+}
+$('#extras').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;todayDoc.water=Math.max(0,(todayDoc.water||0)+ +b.dataset.w);await saveToday();renderHome()});
+
+
+$('#openManual').addEventListener('click',()=>{$('#mModal').classList.remove('hide');$('#mform [name=sys]').focus()});
+$('#mClose').addEventListener('click',()=>$('#mModal').classList.add('hide'));
+$('#mform').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const r={};
+  for(const k in f){if(f[k]!=='')r[k]=k==='gctx'?f[k]:+nd(f[k])}
+  if(r.steps!=null){todayDoc.steps=r.steps;delete r.steps}
+  await addReading(r,true);e.target.reset();$('#mModal').classList.add('hide')});
+
+
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+async function weekData(off){const end=new Date();end.setHours(12,0,0,0);end.setDate(end.getDate()-off*7);
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);days.push({d,doc:await loadDay(d)})}return days}
+function analyse(days){
+  const R=days.flatMap(x=>x.doc.readings);const g=k=>R.filter(r=>r[k]!=null).map(r=>r[k]);
+  const S={sys:g('sys'),dia:g('dia'),spo2:g('spo2'),glu:g('glu'),temp:g('temp'),hr:g('hr')};
+  const steps=days.map(x=>x.doc.steps||0);const tot=steps.reduce((a,b)=>a+b,0);
+  const goal=+profile?.goal||6000;const met=steps.filter(s=>s>=goal).length;
+  const cnt=(k)=>R.filter(r=>{const c=cls(k,r);return c&&c[0]!=='ok'}).length;
+  const f=(a,d=0)=>a.length?avg(a).toFixed(d):'—';const mm=a=>a.length?Math.min(...a)+' – '+Math.max(...a):'—';
+  const L=[];const nm=profile?.name||'المستخدم';
+  L.push(`<b>تقرير Health Project الأسبوعي</b>\n${nm} · ${fmtD(days[0].d)} إلى ${fmtD(days[6].d)}\nعدد القراءات: ${R.length}\n`);
+  L.push(`<b>ضغط الدم:</b> المعدل ${f(S.sys)}/${f(S.dia)} (المدى ${mm(S.sys)} / ${mm(S.dia)})، قراءات غير طبيعية: ${cnt('bp')}`);
+  L.push(`<b>السكر:</b> المعدل ${f(S.glu)} mg/dL (المدى ${mm(S.glu)})، خارج النطاق: ${cnt('glu')}، هبوط تحت 70: ${S.glu.filter(v=>v<70).length}`);
+  L.push(`<b>الأوكسجين:</b> المعدل ${f(S.spo2)}% (الأقل ${S.spo2.length?Math.min(...S.spo2):'—'}%)`);
+  L.push(`<b>النبض:</b> المعدل ${f(S.hr)} نبضة/د (المدى ${mm(S.hr)})`);
+  L.push(`<b>الحرارة:</b> المعدل ${f(S.temp,1)}°C (الأعلى ${S.temp.length?Math.max(...S.temp):'—'})`);
+  L.push(`<b>الخطوات:</b> المجموع ${tot.toLocaleString('ar-IQ')}، المعدل اليومي ${Math.round(tot/7).toLocaleString('ar-IQ')}، حققت الهدف ${met} من 7 أيام\n`);
+  const A=[];
+  if(dm()){const ga=avg(S.glu);if(ga!=null){A.push(ga>180?'معدل السكر أعلى من هدف مرضى السكري (80–180). يُنصح بمراجعة الطبيب لتعديل العلاج والانتباه للنشويات والسكريات.':ga<90?'معدل السكر قريب من الحد الأدنى؛ انتبهي لأعراض الهبوط (تعرق، رجفة، دوخة) وخلي عندك شي حلو قريب.':'السكر ضمن الهدف المناسب لمريض السكري بشكل عام، استمري على نفس النظام.')}
+    else A.push('ما توجد قراءات سكر هذا الأسبوع، ولأن عندك سكري يُفضل القياس يومياً.')}
+  else if(profile?.dm==='pre'&&S.glu.length)A.push('عندك ما قبل السكري: المشي اليومي 30 دقيقة وتقليل السكريات يقلل خطر التحول إلى سكري.');
+  else if(S.glu.some(v=>v>=200))A.push('ظهرت قراءات سكر 200 أو أكثر بدون تشخيص سكري سابق. يُنصح بعمل تحليل سكر صائم وتراكمي (HbA1c).');
+  const sa=avg(S.sys),da=avg(S.dia);
+  if(profile?.htn==='yes'){if(sa!=null)A.push(sa>=130||da>=80?'معدل الضغط أعلى من الهدف لمرضى الضغط (أقل من 130/80). قللي الملح، التزمي بالدواء بوقته، وراجعي الطبيب إذا استمر.':'الضغط مسيطر عليه وضمن الهدف، ممتاز.')}
+  else if(sa!=null&&(sa>=130||da>=80))A.push('معدل الضغط مرتفع رغم عدم وجود تشخيص سابق. يُنصح بقياسه بجهاز طبي مرتين يومياً لأسبوع ومراجعة الطبيب.');
+  if(profile?.htn==='low'&&sa!=null&&sa<95)A.push('الضغط منخفض؛ اشربي سوائل كافية وانهضي ببطء من الجلوس.');
+  if(S.spo2.some(v=>v<92))A.push('ظهرت قراءات أوكسجين أقل من 92%. إذا رافقها ضيق نفس راجعي الطوارئ فوراً.'+(profile?.asthma?' (خصوصاً مع وجود الربو)':''));
+  if(S.temp.some(v=>v>=38))A.push('سُجلت حمى (38 أو أكثر) خلال الأسبوع، راقبيها وراجعي الطبيب إذا استمرت أكثر من يومين.');
+  const ha=avg(S.hr);if(ha!=null&&ha>100)A.push('معدل النبض أثناء الراحة مرتفع'+(profile?.heart?' ومع وجود أمراض القلب يجب إبلاغ الطبيب.':'، قد يكون بسبب الجفاف أو التوتر أو الكافيين.'));
+  const ds=tot/7;A.push(ds<4000?'النشاط قليل. حاولي تزيدين الخطوات تدريجياً 1000 خطوة كل أسبوع؛ المشي يخفض السكر والضغط.':ds<goal?'نشاط متوسط، قريبة من الهدف. مشية قصيرة بعد الأكل تساعد بضبط السكر.':'نشاط ممتاز، حققتِ هدف الخطوات بمعدل الأسبوع.');
+  if(profile?.smoke)A.push('التدخين يرفع الضغط ويقلل الأوكسجين؛ تقليله ينعكس على قراءاتك مباشرة.');
+  L.push('<b>التحليل والتوصيات:</b>\n• '+A.join('\n• '));
+  return{html:L.join('\n'),R,S,steps,tot,met};
+}
+async function renderWeek(){
+  const days=await weekData(weekOff);const an=analyse(days);
+  $('#wTitle').textContent=weekOff===0?'هذا الأسبوع':'قبل '+weekOff+' أسبوع';
+  $('#wNext').disabled=weekOff===0;
+  const cell=(k,rs,dec=0)=>{const v=rs.filter(r=>k==='bp'?r.sys!=null:r[k]!=null);if(!v.length)return'<td>—</td>';
+    const a=k==='bp'?Math.round(avg(v.map(r=>r.sys)))+'/'+Math.round(avg(v.map(r=>r.dia))):avg(v.map(r=>r[k])).toFixed(dec);
+    const worst=v.map(r=>cls(k,r)).reduce((w,c)=>c[0]==='bad'?'bad':c[0]==='warn'&&w!=='bad'?'warn':w,'ok');
+    return`<td class="${worst==='ok'?'':worst}">${a}</td>`};
+  $('#wTable').innerHTML='<tr><th>اليوم</th><th>الضغط</th><th>O₂ %</th><th>السكر</th><th>الحرارة</th><th>النبض</th><th>الخطوات</th></tr>'+
+   days.map(x=>`<tr><td>${fmtD(x.d)}</td>${cell('bp',x.doc.readings)}${cell('spo2',x.doc.readings)}${cell('glu',x.doc.readings)}${cell('temp',x.doc.readings,1)}${cell('hr',x.doc.readings)}<td>${(x.doc.steps||0).toLocaleString('ar-IQ')}</td></tr>`).join('');
+  $('#wKpis').innerHTML=`<div class="kpi"><b>${an.R.length}</b><span>قراءة</span></div><div class="kpi"><b>${Math.round(an.tot/7).toLocaleString('ar-IQ')}</b><span>خطوة يومياً</span></div><div class="kpi"><b>${an.met}/7</b><span>أيام الهدف</span></div>`;
+  $('#wReport').innerHTML=an.html;
+  const txt=$('#wReport').innerText;const num=nd(profile?.wa||'07809660908').replace(/^0/,'964').replace(/^\+/,'');
+  $('#wSend').href='https://wa.me/'+num+'?text='+encodeURIComponent(txt);
+  $('#wCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#wCopy').textContent='تم النسخ ✓'}catch(e){$('#wCopy').textContent='تعذّر النسخ'}setTimeout(()=>$('#wCopy').textContent='نسخ التقرير',2000)};
+}
+$('#wPrev').addEventListener('click',()=>{weekOff++;renderWeek()});
+$('#wNext').addEventListener('click',()=>{if(weekOff>0){weekOff--;renderWeek()}});
+
+
+let demoT=null;
+function setConn(on,t){$('#cdot').classList.toggle('on',on);$('#ctext').textContent=t}
+function showLive(r){live={...live,...r};
+  $('#liveBox').innerHTML=[['hr','النبض'],['spo2','O₂ %'],['sys','الانقباضي'],['dia','الانبساطي'],['glu','السكر'],['temp','الحرارة'],['steps','الخطوات'],['bat','البطارية %']].filter(x=>live[x[0]]!=null).map(x=>`<div class="kpi"><b>${esc(live[x[0]])}</b><span>${x[1]}</span></div>`).join('');
+  addReading(r,false)}
+$('#btScan').addEventListener('click',async()=>{$('#btErr').textContent='';
+  if(!navigator.bluetooth){$('#btErr').textContent='هذا المتصفح أو هذه النافذة لا تسمح بالبلوتوث. افتحي التطبيق بـ Chrome على أندرويد (الخطوة 3).';return}
+  try{$('#ps1').classList.add('done');$('#ps2').classList.add('done');$('#ps3').classList.add('done');
+    const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Health Project'}],optionalServices:[SVC]});
+    $('#ps4').classList.add('done');setConn(false,'جارِ الاتصال…');
+    dev.addEventListener('gattserverdisconnected',()=>setConn(false,'انقطع الاتصال'));
+    const srv=await dev.gatt.connect();const ch=await (await srv.getPrimaryService(SVC)).getCharacteristic(CHR);
+    let buf='';ch.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);
+      const i=buf.lastIndexOf('}');if(i<0)return;const s=buf.slice(buf.lastIndexOf('{',i),i+1);buf=buf.slice(i+1);
+      try{showLive(JSON.parse(s));$('#ps5').classList.add('done')}catch(err){}});
+    await ch.startNotifications();setConn(true,'متصلة: '+(dev.name||'الساعة'));
+  }catch(e){$('#btErr').textContent=e.name==='NotFoundError'?'ما تم اختيار جهاز. تأكدي الساعة شغالة وقريبة.':e.name==='SecurityError'?'المتصفح منع البلوتوث هنا. افتحي التطبيق بـ Chrome مباشرة.':'تعذّر الاتصال: '+e.message}
+});
+$('#btDemo').addEventListener('click',()=>{if(demoT){clearInterval(demoT);demoT=null;setConn(false,'الساعة غير متصلة');$('#btDemo').textContent='تشغيل وضع تجريبي';return}
+  let st=live.steps||todayDoc.steps||0;setConn(true,'وضع تجريبي');$('#btDemo').textContent='إيقاف الوضع التجريبي';
+  const tick=()=>{st+=Math.round(Math.random()*40);const rn=(a,b)=>Math.round(a+Math.random()*(b-a));
+    showLive({hr:rn(68,92),spo2:rn(95,99),sys:rn(112,134),dia:rn(72,86),glu:rn(92,150),temp:+(36.4+Math.random()*.6).toFixed(1),steps:st,bat:84})};
+  tick();demoT=setInterval(tick,3000)});
+
+
+function fillProfile(){const f=$('#pform');if(!profile)return;for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!profile[el.name];else if(profile[el.name]!=null)el.value=profile[el.name]}}
+$('#pform').addEventListener('submit',async e=>{e.preventDefault();const p={};for(const el of e.target.elements){if(!el.name)continue;p[el.name]=el.type==='checkbox'?el.checked:el.value.trim()}
+  const first=!profile;profile=p;await store.set('profile',p);$('#psaved').textContent='تم الحفظ ✓';setTimeout(()=>$('#psaved').textContent='',2000);
+  renderHome();if(first)go('home')});
+
+
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  if(p==='week')renderWeek();scrollTo(0,0)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+$('#goPair').addEventListener('click',()=>go('pair'));
+
+async function start(){
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#nav').classList.remove('hide');resetIdle();
+  renderHomeSkeleton();await initDb();
+  profile=await store.get('profile');todayDoc=await loadDay(new Date());fillProfile();renderHome();
+  if(!profile){go('profile')}
+  else if(new Date().getDay()===5){const k='rep-'+dkey(new Date());if(!LS.get(k)){LS.set(k,1);$('#alerts').insertAdjacentHTML('afterbegin','<div class="al w" style="cursor:pointer" id="repReady">تقرير هذا الأسبوع جاهز، اضغطي لعرضه وإرساله</div>');$('#repReady').onclick=()=>go('week')}}
+}
+function renderHomeSkeleton(){todayDoc={date:dkey(new Date()),readings:[],steps:0,water:0};renderHome()}
+let authed=false;try{authed=sessionStorage.getItem('hp_auth')==='1'}catch(e){}
+if(authed)start();
+}
+</script>
+</body>
+</html>
