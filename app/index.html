@@ -295,7 +295,7 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const er=$('#
   if(!/^\d{4}$/.test(pin)){er.textContent='الرمز لازم يكون 4 أرقام';return}
   if(mode==='reg'){const nm=$('#lname').value.trim();if(!nm){er.textContent='اكتب الاسم';return}
     if(pin!==nd($('#lcode2').value)){er.textContent='الرمزين غير متطابقين';return}
-    if(U[ph]){er.textContent='هذا الرقم مسجل على هذا الجهاز، سجّل دخول';setMode('login');return}
+    if(U[ph]){setMode('login');er.textContent='هذا الرقم مسجل على هذا الجهاز، سجّل دخول';return}
     const salt=crypto.getRandomValues(new Uint32Array(2)).join('-');U[ph]={name:nm,salt,hash:await sha(salt+'|'+ph+'|'+pin),t:Date.now()};LS.set('users',U)}
   else{const u=U[ph];if(!u||await sha(u.salt+'|'+ph+'|'+pin)!==u.hash){fails++;$('#lcode').value='';if(fails>=5){lockUntil=Date.now()+5*60e3;fails=0;er.textContent='تم قفل الدخول 5 دقائق بسبب محاولات خاطئة'}else er.textContent=(u?'الرمز غير صحيح':'هذا الرقم غير مسجل على هذا الجهاز، سوّي حساب جديد')+' ('+(5-fails)+' محاولات متبقية)';return}}
   fails=0;cur=ph;LS.set('last',ph);try{sessionStorage.setItem('hp_auth',ph)}catch(e){}
@@ -358,7 +358,7 @@ function dial(r){
 function renderHome(){
   const rs=todayDoc.readings;const all={...live};
   const last=rs[rs.length-1];
-  $('#hello').textContent='أهلاً '+(profile&&profile.name?profile.name:'');
+  $('#hello').textContent='أهلاً '+(profile&&profile.name?profile.name:(users()[cur]||{}).name||'');
   $('#today').textContent=fmtD(new Date());
   $('#lastTime').textContent=last?fmtT(last.t):'لا توجد قراءات';
   const lr=k=>Object.keys(live).length&&(k==='bp'?live.sys!=null:live[k]!=null)?live:lastOf(rs,k);
